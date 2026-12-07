@@ -9,7 +9,7 @@ n8n will not accept a verified node published from a laptop. Every release goes 
 1. **Live check with a real key.** Done on 7 Dec 2026 for every operation, plus stress tests (see `docs/api-notes.md`). Still to do: the credential test with a read-only key, and the screenshots below. Never commit the key.
 2. **Decide on Get Best Contacts.** It ships as a ninth operation (Person: Get Best Contacts). Keep it or ask for it to be removed before 1.0.0.
 3. **Check the package name is still free:** `npm view n8n-nodes-leadsets` should answer 404 (it did on 7 Dec 2026). If it is taken, switch to `@leadsetsai/n8n-nodes-leadsets` in `package.json` and the README before publishing.
-4. **Set the version for the first public release** to `1.0.0` (the release step below asks for it; the repo is at `0.1.0` for local checks).
+4. **Version.** `package.json` is at `1.0.0` for the first public release.
 
 ## Publish to npm
 
