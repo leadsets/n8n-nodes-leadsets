@@ -37,29 +37,25 @@
 # Both options work with --provenance. Provenance is signed by GitHub's OIDC
 # infrastructure regardless of how npm authentication is handled.
 #
-# ─── TAG CONVENTION ────────────────────────────────────────────────────────────
+# ─── TRIGGER ───────────────────────────────────────────────────────────────────
 #
-# This workflow triggers on tags matching "*.*.*" (e.g. 0.2.0).
-# If you prefer tags with a "v" prefix (e.g. v0.2.0), change the filter to:
-#   tags: ['v*.*.*']
+# This workflow runs when a GitHub Release is published. The release tag must
+# match the version in package.json (e.g. 1.0.1). Draft releases do not publish.
 #
 # ─── RELEASE PROCESS ───────────────────────────────────────────────────────────
 #
-# Run the following command locally to start an interactive release:
-#
-#   npm run release
-#
-# This will lint, build, prompt for a version bump, update the changelog,
-# commit, tag, and push — which triggers this workflow to publish to npm.
+# 1. Bump "version" in package.json and add the entry to CHANGELOG.md; merge to main.
+# 2. On GitHub: Releases > Draft a new release, tag = the new version, target = main,
+#    paste the CHANGELOG entry as notes, and Publish release.
+# 3. This workflow checks the tag matches package.json, then publishes to npm.
 
 name: Publish
 
 on:
-  push:
-    tags:
-      # Matches 0.1.0, 1.2.3, 2.0.0-rc.1, etc.
-      # See "TAG CONVENTION" above if you prefer tags with a "v" prefix.
-      - '*.*.*'
+  # Publishes when a GitHub Release is published (not on a bare tag push).
+  # Create the release on GitHub with a tag that matches package.json, e.g. 1.0.1.
+  release:
+    types: [published]
 
 jobs:
   publish:
@@ -80,6 +76,13 @@ jobs:
         with:
           node-version: 'lts/*'
           cache: 'npm'
+
+      - name: Check the release tag matches package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          [ "$v" = "$TAG" ] || { echo "Release tag $TAG does not match package.json version $v"; exit 1; }
 
       - name: Install dependencies
         run: 'npm ci'
