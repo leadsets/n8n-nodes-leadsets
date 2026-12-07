@@ -6,7 +6,7 @@ n8n will not accept a verified node published from a laptop. Every release goes 
 
 ## Before the first release
 
-1. **Live check with a real key.** Run `npm run dev`, open http://localhost:5678, add a Leadsets API credential and run every operation once (list below). Save the screenshots for the portal. Never commit the key.
+1. **Live check with a real key.** Done on 7 Dec 2026 for every operation, plus stress tests (see `docs/api-notes.md`). Still to do: the credential test with a read-only key, and the screenshots below. Never commit the key.
 2. **Decide on Get Best Contacts.** It ships as a ninth operation (Person: Get Best Contacts). Keep it or ask for it to be removed before 1.0.0.
 3. **Check the package name is still free:** `npm view n8n-nodes-leadsets` should answer 404 (it did on 7 Dec 2026). If it is taken, switch to `@leadsetsai/n8n-nodes-leadsets` in `package.json` and the README before publishing.
 4. **Set the version for the first public release** to `1.0.0` (the release step below asks for it; the repo is at `0.1.0` for local checks).
@@ -62,7 +62,7 @@ Submit at https://creators.n8n.io/nodes after the package is on npm. Reviews can
 - [x] UX guidelines followed: password field for the API key, Title Case names, sentence case actions and descriptions, Get Many for searches, Output (Simplified, Raw, Selected Fields) where results have more than 10 fields, errors with what happened and how to fix it
 - [x] README has usage, example workflows and auth details, in English only, with the tagline, the free-plan wording and the signup link, and no waitlist or launch-date wording
 - [x] One service per package, not a logic or flow-control node, not a duplicate of an existing n8n node, not an MCP wrapper (calls the REST API)
-- [ ] All operations tested with a real key in a local n8n, screenshots saved
+- [ ] All operations tested with a real key in a local n8n (done 7 Dec 2026), screenshots saved (pending)
 - [ ] Test key or invite ready for the reviewer, in the portal notes only, never in the repo
 - [ ] Credential test uses GET /usage and passes with a valid key, including a read-only key (built and unit tested; live check pending)
 - [x] English only throughout

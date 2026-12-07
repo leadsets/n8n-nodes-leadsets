@@ -105,7 +105,8 @@ Team and Max also cap US personal emails at 75,000 a week. Details: https://www.
 
 How the node handles limits:
 
-- When a window is full or too many searches are running (429 `window_full` or `too_many_concurrent`), the node waits for the `Retry-After` time and retries, up to **Max Retries** (default 3). Each wait can be at most **Max Wait Per Retry (Seconds)** (default 60).
+- When a window is full (429 `window_full`), the node waits for the `Retry-After` time and retries, up to **Max Retries** (default 3). Each wait can be at most **Max Wait Per Retry (Seconds)** (default 60).
+- When too many searches are running at once (429 `too_many_concurrent`), the node waits for a slot with growing pauses (1, 2, 4, 8, then 15 seconds, about two minutes in all). These waits do not use up **Max Retries**, so many workflows can search in parallel without failing.
 - If Leadsets asks for a longer wait (a window can reset hours away), the node stops with the reset time instead of holding the workflow open. Use a Wait node and run again later.
 - A weekly limit (429 `weekly_limit`) never waits. The node stops with the reset time.
 - Every retry reuses the same `Idempotency-Key`, so a call that succeeds on a retry is never counted twice.
@@ -148,7 +149,8 @@ Every error shows what happened, how to fix it, the Leadsets error type and the 
 | 403 | `forbidden` | Stops. A read-only key called a data operation, or scraping was called on the Free plan (the message links to plans). |
 | 404 | `not_found` | Enrich, Scrape Website and Get Open Roles return `found: false`. Nothing is counted. |
 | 409 | `idempotency_conflict` | Waits and retries if the first call is still running; otherwise stops. |
-| 429 | `window_full`, `too_many_concurrent` | Waits for `Retry-After` and retries, within your retry options. |
+| 429 | `window_full` | Waits for `Retry-After` and retries, within your retry options. |
+| 429 | `too_many_concurrent` | Waits for a free search slot (up to about two minutes) and retries. |
 | 429 | `weekly_limit` | Stops with the reset time. |
 | 500 | `internal_error` | Retries with backoff and the same key. |
 | 503 | `unavailable` | Retries with backoff and the same key. Nothing is counted on 503. |

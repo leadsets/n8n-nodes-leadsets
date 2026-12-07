@@ -66,6 +66,17 @@ interface LeadsetsErrorBody {
 /** Wait between 5xx retries when the API gives no Retry-After: 1s, 2s, 4s, ... */
 const backoffSeconds = (attempt: number) => Math.min(2 ** attempt, 30);
 
+/**
+ * Too many concurrent searches clears as soon as another search finishes, which can take a while
+ * (a live search can run for tens of seconds). So these waits have their own budget and do not use
+ * up Max Retries: 1, 2, 4, 8, then 15 seconds, about two minutes in all.
+ */
+export const CONCURRENCY_MAX_WAITS = 12;
+const CONCURRENCY_WAIT_CAP_SECONDS = 15;
+
+/** Up to half a second of random spread, so parallel runs do not retry at the same moment. */
+const jitterMs = () => Math.floor(Math.random() * 500);
+
 /** The API holds a key for up to 120 seconds while the first call runs. */
 const STILL_RUNNING_WAIT_SECONDS = 5;
 
@@ -124,7 +135,9 @@ export function leadsetsError(
 	extra?: { retryAfter?: number; maxWaitSeconds?: number },
 ): NodeApiError {
 	const err = (body.error ?? {}) as LeadsetsErrorBody;
-	const type = err.type ?? `http_${statusCode}`;
+	// A gateway in front of the API (502, 504) answers with HTML, not the Leadsets error shape.
+	const gateway = !err.type && (statusCode === 502 || statusCode === 504);
+	const type = err.type ?? (gateway ? 'unavailable' : `http_${statusCode}`);
 	const apiMessage = err.message ?? `Leadsets answered with HTTP ${statusCode}.`;
 	const requestId = typeof body.request_id === 'string' ? body.request_id : undefined;
 	const ref = `Type: ${type}.${requestId ? ` Request ID: ${requestId}.` : ''}`;
@@ -206,8 +219,7 @@ function retryWait(
 	settings: RetrySettings,
 ): number | null {
 	if (statusCode === 429) {
-		if (type === 'weekly_limit') return null;
-		if (type !== 'window_full' && type !== 'too_many_concurrent') return null;
+		if (type !== 'window_full') return null;
 		if (!settings.retryOnRateLimit) return null;
 		return retryAfter ?? 1;
 	}
@@ -242,7 +254,9 @@ export async function leadsetsRequest(
 	};
 	if (req.method !== 'GET') options.body = req.body ?? {};
 
-	for (let attempt = 0; ; attempt++) {
+	let attempt = 0;
+	let concurrencyWaits = 0;
+	for (;;) {
 		let statusCode: number;
 		let body: IDataObject;
 		let resHeaders: IDataObject | undefined;
@@ -258,7 +272,8 @@ export async function leadsetsRequest(
 		} catch (error) {
 			// Connection-level trouble (DNS, reset, timeout): retry like a 503, same key.
 			if (attempt < req.retry.maxRetries) {
-				await sleep(backoffSeconds(attempt) * 1000);
+				await sleep(backoffSeconds(attempt) * 1000 + jitterMs());
+				attempt++;
 				continue;
 			}
 			throw new NodeApiError(this.getNode(), error as JsonObject, {
@@ -285,6 +300,17 @@ export async function leadsetsRequest(
 			return { statusCode, body, rateLimit, notFound: true, idempotencyKey, replayed: false };
 		}
 
+		if (statusCode === 429 && err.type === 'too_many_concurrent') {
+			if (!req.retry.retryOnRateLimit || concurrencyWaits >= CONCURRENCY_MAX_WAITS) {
+				throw leadsetsError(this, statusCode, body, req.itemIndex);
+			}
+			const cap = Math.min(CONCURRENCY_WAIT_CAP_SECONDS, req.retry.maxWaitSeconds);
+			const wait = Math.min(Math.max(rateLimit.retryAfter ?? 1, 2 ** concurrencyWaits), cap);
+			concurrencyWaits++;
+			await sleep(wait * 1000 + jitterMs());
+			continue;
+		}
+
 		const wait = retryWait(statusCode, err.type, err.message, rateLimit.retryAfter, attempt, req.retry);
 		if (wait === null || attempt >= req.retry.maxRetries) {
 			throw leadsetsError(this, statusCode, body, req.itemIndex);
@@ -295,7 +321,8 @@ export async function leadsetsRequest(
 				maxWaitSeconds: req.retry.maxWaitSeconds,
 			});
 		}
-		await sleep(wait * 1000);
+		await sleep(wait * 1000 + (rateLimit.retryAfter === undefined ? jitterMs() : 0));
+		attempt++;
 	}
 }
 

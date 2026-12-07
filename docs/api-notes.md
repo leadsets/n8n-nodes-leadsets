@@ -8,7 +8,7 @@ Checked on 7 December 2026 against:
 
 Order of trust, as the brief asks: route code, then live docs, then the brief.
 
-No live call with a real key has been made yet. Every item below marked **live check** still needs one run in `npm run dev` with Arslan's test key.
+Live runs with a real key (Max plan) were made on 7 December 2026 in `npm run dev` (n8n 3.4.4). Results are in [Live and stress results](#live-and-stress-results) at the end.
 
 ## Open items from section 19 of the brief
 
@@ -66,3 +66,42 @@ No live call with a real key has been made yet. Every item below marked **live c
 
 - scrape-jobs page: fix the example (`units_used` should equal `count`).
 - Some pages and `llms.txt` still mention a waitlist or a launch date. Brief section 20 covers this.
+
+## Live and stress results
+
+Run on 7 December 2026 in a local n8n 3.4.4 (`npm run dev`, Docker) with a Max plan key. The key is not stored anywhere in this repo.
+
+### Every operation
+
+| Check | Result |
+|---|---|
+| Node and credential load in n8n | Loaded. In dev mode n8n names the node `CUSTOM.leadsets`; after an npm install it is `n8n-nodes-leadsets.leadsets` (the example workflows use that). n8n also generated the "Leadsets Tool" variant, so the node is available to the AI Agent. |
+| Credential test, valid key | "Connection successful!" |
+| Credential test, bad key | "Invalid, revoked or expired API key." |
+| Credential test, read-only key | **Not run yet** (needs a read-only key). |
+| Account: Get Usage | OK. The live body also has `request_id`, which the docs do not show. |
+| Person: Get Many, Count Only, Get Best Contacts, Enrich | OK |
+| Company: Get Many, Count Only, Enrich, Scrape Website, Get Open Roles | OK |
+| Email: Verify | OK, with Include Usage Info |
+| Not found (person enrich, company enrich) | `{ found: false, reason: "not_found" }`, workflow keeps going |
+| Paging, Limit 150 | Exactly 150 items (pages of 100 and 50) |
+
+### Stress
+
+| Test | Result |
+|---|---|
+| 300-record people search with emails, then Verify on the 300 items | 300 unique people across 3 pages, 300 verify results mapped back one per item |
+| 25 enrichments in a row | 25 of 25 |
+| Edge-case emails: mixed case duplicates, bad syntax, blank, whitespace, `a@b`, `x@localhost` | Duplicates checked once and mapped to every item; bad syntax `invalid`; blanks pass through as `no_email` with no call |
+| Return All on a domain list | Stops on a null cursor |
+| Continue On Fail with one bad headcount among three items | Clear per-item message ("employees: \"lots\" is not a range"), the other items run |
+| 20 parallel searches (plan allows 8 at once), fast queries | 20 of 20 succeeded, 13 seconds wall time |
+| 16 parallel searches, first version of the node | 5 failed on `too_many_concurrent`: the node retried 3 times one second apart while slots stayed busy for 20 to 110 seconds. **Fixed**: concurrency waits now back off (1, 2, 4, 8, then 15 seconds, 12 waits, with jitter) and do not use up Max Retries. Re-run: 0 concurrency failures. |
+
+### API issues found (for the Leadsets API, not the node)
+
+1. **Slow people searches fail with 500 `internal_error` after about 26 seconds.** It happens with no load, one call at a time, and is repeatable for some queries. On 7 Dec: title `VP Sales`, `VP Marketing`, `Director of Sales`, `VP Engineering`, `Sales Manager` or `Founder` with `country: US`, `limit: 5`, `include_company: false` (request ids `req_377345bf35fd`, `req_51bdbd49ed1c`, `req_70571f45b450`, `req_48247090b1c8`, `req_bb12da8ef792`, `req_88b96ca3a7db`). Fast titles (CMO, CTO, CFO, COO, CEO) answer in 1 to 4 seconds. The cause looks like `DATA_SEARCH_TIMEOUT_MS` (25,000 ms default in `src/config.ts`): the search statement times out and the error falls through to `internal_error`. The same query sometimes succeeds a minute later (warm cache), so the node's retries help, but each failed try costs the user about 26 seconds. Suggested fixes: speed up these title searches (index or search service), and answer a statement timeout with 503 `unavailable` plus `Retry-After` instead of 500.
+2. **Earlier in the day the same searches answered 502 Bad Gateway** (nginx HTML body), likely the same slow queries hitting the proxy timeout. The node treats 502 and 504 as temporarily unavailable and retries.
+3. **Domain matches to the wrong company.** `companies/enrich` for `stripe.com` returned "HaSofu" (an e-learning company with 2 employees, LinkedIn `hasofu-academy`), and a domain search for `salesforce.com` returned "Social.com". Get Best Contacts and Get Open Roles for `stripe.com` then use that wrong company. This is a data-matching problem in the store.
+4. **Title matching is loose in live search.** A `title: CTO` search returned people titled "Director of Business Development & Marketing" and "Sr. HR Director, ...". Probably the live provider's matching; worth a check against the store's `titleVariants` rules.
+5. Scrape-jobs docs example (`units_used` 4 for 2 roles), as above.

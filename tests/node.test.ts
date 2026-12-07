@@ -249,17 +249,28 @@ describe('rate limits and retries', () => {
 		expect(out[0].json.matched_by).toBe('linkedin_url');
 	});
 
-	it('429 too_many_concurrent also waits and retries', async () => {
+	it('429 too_many_concurrent backs off past Max Retries until a slot frees up', async () => {
+		const busy = () => fail(429, 'too_many_concurrent', 'Too many searches running at once. Your plan allows 3.', {}, { 'retry-after': '1' });
+		const { ctx, calls } = fakeContext({
+			params: enrichParams({ maxRetries: 1 }),
+			responses: [busy(), busy(), busy(), busy(), busy(), busy(), ok({ person: person(1), matched_by: 'linkedin_url' })],
+		});
+		const out = await run(ctx);
+		expect(out[0].json.person_id).toBe('p_1');
+		expect(calls).toHaveLength(7);
+		expect(new Set(calls.map((c) => c.headers['Idempotency-Key'])).size).toBe(1);
+		const waits = sleepMock.mock.calls.map((c) => Math.floor((c[0] as number) / 1000));
+		expect(waits).toEqual([1, 2, 4, 8, 15, 15]);
+	});
+
+	it('429 too_many_concurrent gives up after its own wait budget', async () => {
 		const { ctx, calls } = fakeContext({
 			params: enrichParams(),
-			responses: [
-				fail(429, 'too_many_concurrent', 'Too many searches running at once. Your plan allows 3.', {}, { 'retry-after': '1' }),
-				ok({ person: person(1), matched_by: 'linkedin_url' }),
-			],
+			responses: () => fail(429, 'too_many_concurrent', 'Too many searches running at once. Your plan allows 3.', {}, { 'retry-after': '1' }),
 		});
-		await run(ctx);
-		expect(sleepMock).toHaveBeenCalledWith(1000);
-		expect(calls).toHaveLength(2);
+		const err = await run(ctx).catch((e) => e);
+		expect(err.message).toBe('Too many Leadsets searches are running at once');
+		expect(calls).toHaveLength(13);
 	});
 
 	it('429 with a Retry-After above the max wait throws with resets_at and does not wait', async () => {
@@ -311,7 +322,21 @@ describe('rate limits and retries', () => {
 		expect(err.message).toBe('Leadsets is temporarily unavailable');
 		expect(calls).toHaveLength(4);
 		expect(new Set(calls.map((c) => c.headers['Idempotency-Key'])).size).toBe(1);
-		expect(sleepMock.mock.calls.map((c) => c[0])).toEqual([1000, 2000, 4000]);
+		const waits = sleepMock.mock.calls.map((c) => c[0] as number);
+		expect(waits).toHaveLength(3);
+		[1000, 2000, 4000].forEach((base, k) => {
+			expect(waits[k]).toBeGreaterThanOrEqual(base);
+			expect(waits[k]).toBeLessThan(base + 500);
+		});
+	});
+
+	it('a 502 from the gateway (HTML body) is retried and reads as temporarily unavailable', async () => {
+		const html = { statusCode: 502, body: '<html><head><title>502 Bad Gateway</title></head></html>', headers: {} };
+		const { ctx, calls } = fakeContext({ params: enrichParams({ maxRetries: 1 }), responses: [html, html] });
+		const err = await run(ctx).catch((e) => e);
+		expect(calls).toHaveLength(2);
+		expect(err.message).toBe('Leadsets is temporarily unavailable');
+		expect(err.httpCode).toBe('502');
 	});
 
 	it('503 uses Retry-After when present and succeeds', async () => {
