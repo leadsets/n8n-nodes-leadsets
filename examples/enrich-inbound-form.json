@@ -27,7 +27,7 @@
 			},
 			"id": "7c9b2cff-2084-49e3-a404-9d5565f8ae62",
 			"name": "Enrich Person",
-			"type": "n8n-nodes-leadsets.leadsets",
+			"type": "@leadsetsai/n8n-nodes-leadsets.leadsets",
 			"typeVersion": 1,
 			"position": [
 				220,

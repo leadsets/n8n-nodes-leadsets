@@ -35,7 +35,7 @@
 			},
 			"id": "5ce05d2e-a375-41e0-a534-ea202f9ea181",
 			"name": "Get Open Roles",
-			"type": "n8n-nodes-leadsets.leadsets",
+			"type": "@leadsetsai/n8n-nodes-leadsets.leadsets",
 			"typeVersion": 1,
 			"position": [
 				440,

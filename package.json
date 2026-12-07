@@ -1,5 +1,5 @@
 {
-	"name": "n8n-nodes-leadsets",
+	"name": "@leadsetsai/n8n-nodes-leadsets",
 	"version": "1.0.0",
 	"description": "Search people and companies, enrich contacts, verify work emails and read company sites and open roles with the Leadsets API.",
 	"license": "MIT",
@@ -34,6 +34,9 @@
 	"files": [
 		"dist"
 	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"n8n": {
 		"n8nNodesApiVersion": 1,
 		"strict": true,
@@ -49,7 +52,7 @@
 		"eslint": "9.32.0",
 		"prettier": "3.10.2",
 		"release-it": "^21.1.0",
-		"typescript": "7.0.2",
+		"typescript": "5.9.2",
 		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {

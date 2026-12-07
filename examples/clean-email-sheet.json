@@ -50,7 +50,7 @@
 			},
 			"id": "b5ae9bb6-37b7-48c6-826f-157b0119dcf6",
 			"name": "Verify Email",
-			"type": "n8n-nodes-leadsets.leadsets",
+			"type": "@leadsetsai/n8n-nodes-leadsets.leadsets",
 			"typeVersion": 1,
 			"position": [
 				440,

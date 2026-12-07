@@ -30,7 +30,7 @@
 			},
 			"id": "aceeda97-9ddd-4fe2-be45-82ff9266cda9",
 			"name": "Search People",
-			"type": "n8n-nodes-leadsets.leadsets",
+			"type": "@leadsetsai/n8n-nodes-leadsets.leadsets",
 			"typeVersion": 1,
 			"position": [
 				220,
@@ -54,7 +54,7 @@
 			},
 			"id": "5a648173-d8f0-486b-9adc-67fb610dc1a3",
 			"name": "Verify Email",
-			"type": "n8n-nodes-leadsets.leadsets",
+			"type": "@leadsetsai/n8n-nodes-leadsets.leadsets",
 			"typeVersion": 1,
 			"position": [
 				440,

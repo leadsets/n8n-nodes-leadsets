@@ -1,5 +1,5 @@
 {
-	"node": "n8n-nodes-leadsets.leadsets",
+	"node": "@leadsetsai/n8n-nodes-leadsets.leadsets",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Sales", "Marketing & Content", "Development"],

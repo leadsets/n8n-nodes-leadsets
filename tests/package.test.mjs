@@ -26,7 +26,7 @@ describe('package rules for verified community nodes', () => {
 	});
 
 	it('has the metadata n8n checks', () => {
-		expect(pkg.name).toBe('n8n-nodes-leadsets');
+		expect(pkg.name).toBe('@leadsetsai/n8n-nodes-leadsets');
 		expect(pkg.license).toBe('MIT');
 		expect(pkg.keywords).toContain('n8n-community-node-package');
 		expect(pkg.n8n.nodes).toEqual(['dist/nodes/Leadsets/Leadsets.node.js']);

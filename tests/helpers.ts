@@ -72,7 +72,7 @@ export function fakeContext(opts: {
 		getNode: () => ({
 			id: 'node-1',
 			name: 'Leadsets',
-			type: 'n8n-nodes-leadsets.leadsets',
+			type: '@leadsetsai/n8n-nodes-leadsets.leadsets',
 			typeVersion: 1,
 			position: [0, 0],
 			parameters: {},
