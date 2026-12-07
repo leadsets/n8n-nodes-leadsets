@@ -75,7 +75,7 @@ Run on 7 December 2026 in a local n8n 3.4.4 (`npm run dev`, Docker) with a Max p
 
 | Check | Result |
 |---|---|
-| Node and credential load in n8n | Loaded. In dev mode n8n names the node `CUSTOM.leadsets`; after an npm install it is `n8n-nodes-leadsets.leadsets` (the example workflows use that). n8n also generated the "Leadsets Tool" variant, so the node is available to the AI Agent. |
+| Node and credential load in n8n | Loaded. In dev mode n8n names the node `CUSTOM.leadsets`; after an npm install it is `@leadsetsai/n8n-nodes-leadsets.leadsets` (the example workflows use that). n8n also generated the "Leadsets Tool" variant, so the node is available to the AI Agent. |
 | Credential test, valid key | "Connection successful!" |
 | Credential test, bad key | "Invalid, revoked or expired API key." |
 | Credential test, read-only key | **Not run yet** (needs a read-only key). |

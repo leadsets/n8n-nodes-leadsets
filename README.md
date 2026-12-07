@@ -1,4 +1,4 @@
-# n8n-nodes-leadsets
+# @leadsetsai/n8n-nodes-leadsets
 
 The official Leadsets node for [n8n](https://n8n.io). Unlimited B2B Contact Data for AI Agents, Starting from $29/mo.
 
@@ -25,7 +25,7 @@ Until then, on a self-hosted n8n:
 
 1. Go to **Settings > Community Nodes**.
 2. Select **Install**.
-3. Enter `n8n-nodes-leadsets` and confirm.
+3. Enter `@leadsetsai/n8n-nodes-leadsets` and confirm.
 
 See the n8n guide to [installing community nodes](https://docs.n8n.io/integrations/community-nodes/installation/).
 

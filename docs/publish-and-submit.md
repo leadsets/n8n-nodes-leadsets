@@ -8,16 +8,16 @@ n8n will not accept a verified node published from a laptop. Every release goes 
 
 1. **Live check with a real key.** Done on 7 Dec 2026 for every operation, plus stress tests (see `docs/api-notes.md`). Still to do: the credential test with a read-only key, and the screenshots below. Never commit the key.
 2. **Decide on Get Best Contacts.** It ships as a ninth operation (Person: Get Best Contacts). Keep it or ask for it to be removed before 1.0.0.
-3. **Check the package name is still free:** `npm view n8n-nodes-leadsets` should answer 404 (it did on 7 Dec 2026). If it is taken, switch to `@leadsetsai/n8n-nodes-leadsets` in `package.json` and the README before publishing.
+3. **Package name.** `@leadsetsai/n8n-nodes-leadsets`, scoped to the `leadsetsai` npm org. An unscoped `n8n-nodes-leadsets@1.0.0` went out by mistake on 7 Dec 2026 from a personal account and is to be unpublished.
 4. **Version.** `package.json` is at `1.0.0` for the first public release.
 
 ## Publish to npm
 
 1. **GitHub repo.** `github.com/leadsets/n8n-nodes-leadsets` exists and must be public. The `repository` field in `package.json` already points there, the MIT `LICENSE` is in the repo, and the `package.json` author is Arslan Nasir (arslan@leadsets.ai).
-2. **npm owner: the `leadsetsai` org.** The package name stays unscoped (`n8n-nodes-leadsets`). The first publish creates the package under the npm account that publishes it, so do the first release from an account that is a member of `leadsetsai` (for example `leadsets.ai`), then give the org's team access:
+2. **npm owner: the `leadsetsai` org.** The package is scoped (`@leadsetsai/n8n-nodes-leadsets`), so the org owns it from the first publish. The `NPM_TOKEN` must have publish rights for the `@leadsetsai` scope. Give the org's team access after the first publish:
    ```bash
-   npm access grant read-write leadsetsai:developers n8n-nodes-leadsets
-   npm owner ls n8n-nodes-leadsets
+   npm access grant read-write leadsetsai:developers @leadsetsai/n8n-nodes-leadsets
+   npm owner ls @leadsetsai/n8n-nodes-leadsets
    ```
    n8n checks that the npm author or maintainer matches the GitHub repo owner. The GitHub org is `leadsets` and the npm org is `leadsetsai`, so mention in the portal notes that both belong to Leadsets.
 3. **Push the branch** (`git push origin main`). CI (`.github/workflows/ci.yml`) runs lint and build on every push and pull request.
@@ -28,8 +28,8 @@ n8n will not accept a verified node published from a laptop. Every release goes 
 5. **Release.** Locally, run `npm login`, then `npm run release`. It lints, builds, asks for the version (choose `1.0.0`), updates `CHANGELOG.md`, commits, tags and pushes. The tag starts `.github/workflows/publish.yml`, which publishes to npm with provenance. Do not run `npm publish` by hand.
    - Commit messages and release notes must not mention AI tools or models.
    - `publish.yml` keeps `id-token: write` and runs `npm run release` in CI, which passes the provenance flag. `@n8n/node-cli` is `^1.4.3` (needs 0.23.0 or later for provenance).
-6. **Check npm.** The package page shows the provenance badge and the GitHub link. `npm view n8n-nodes-leadsets` shows the right author, repository and `n8n` attribute (the node and the credential).
-7. **Scan.** `npx @n8n/scan-community-package n8n-nodes-leadsets` must pass.
+6. **Check npm.** The package page shows the provenance badge and the GitHub link. `npm view @leadsetsai/n8n-nodes-leadsets` shows the right author, repository and `n8n` attribute (the node and the credential).
+7. **Scan.** `npx @n8n/scan-community-package @leadsetsai/n8n-nodes-leadsets` must pass.
 
 ## Screenshots for the portal
 
@@ -57,7 +57,7 @@ Submit at https://creators.n8n.io/nodes after the package is on npm. Reviews can
 - [x] `dependencies` is empty (no runtime dependencies; `tests/package.test.mjs` fails if one is added)
 - [x] No `process.env` and no file system access in runtime code (`tests/package.test.mjs` greps every file in `nodes/` and `credentials/`)
 - [x] `usableAsTool: true` set, lint rule satisfied
-- [ ] `npm run lint` clean (done), and after publish `npx @n8n/scan-community-package n8n-nodes-leadsets` passes
+- [ ] `npm run lint` clean (done), and after publish `npx @n8n/scan-community-package @leadsetsai/n8n-nodes-leadsets` passes
 - [x] Scaffolded with `n8n-node` (first commit: "Scaffold with the n8n-node CLI (programmatic template)")
 - [x] UX guidelines followed: password field for the API key, Title Case names, sentence case actions and descriptions, Get Many for searches, Output (Simplified, Raw, Selected Fields) where results have more than 10 fields, errors with what happened and how to fix it
 - [x] README has usage, example workflows and auth details, in English only, with the tagline, the free-plan wording and the signup link, and no waitlist or launch-date wording
@@ -69,7 +69,7 @@ Submit at https://creators.n8n.io/nodes after the package is on npm. Reviews can
 
 ## Portal notes (paste and edit after testing)
 
-> Leadsets community node (`n8n-nodes-leadsets`, published by the `leadsetsai` npm org; source at github.com/leadsets/n8n-nodes-leadsets) calls the Leadsets REST API at https://api.leadsets.ai/v1. One node with nine operations: search people, find the best contacts at a company, enrich a person, search companies, enrich a company, scrape a company website, scrape open roles, verify emails, and get usage. Auth is an API key sent as a Bearer token. The credential test is GET /usage, which costs nothing and works with read-only keys. Scaffolded with the n8n-node CLI, MIT license, no runtime dependencies, published from GitHub Actions with provenance. A test key is in the private notes for reviewers. Docs: https://www.leadsets.ai/docs
+> Leadsets community node (`@leadsetsai/n8n-nodes-leadsets`, published by the `leadsetsai` npm org; source at github.com/leadsets/n8n-nodes-leadsets) calls the Leadsets REST API at https://api.leadsets.ai/v1. One node with nine operations: search people, find the best contacts at a company, enrich a person, search companies, enrich a company, scrape a company website, scrape open roles, verify emails, and get usage. Auth is an API key sent as a Bearer token. The credential test is GET /usage, which costs nothing and works with read-only keys. Scaffolded with the n8n-node CLI, MIT license, no runtime dependencies, published from GitHub Actions with provenance. A test key is in the private notes for reviewers. Docs: https://www.leadsets.ai/docs
 
 ## Not part of this build
 
