@@ -14,17 +14,14 @@ n8n will not accept a verified node published from a laptop. Every release goes 
 ## Publish to npm
 
 1. **GitHub repo.** `github.com/leadsets/n8n-nodes-leadsets` exists and must be public. The `repository` field in `package.json` already points there, the MIT `LICENSE` is in the repo, and the `package.json` author is Arslan Nasir (arslan@leadsets.ai).
-2. **npm owner: the `leadsetsai` org.** The package is scoped (`@leadsetsai/n8n-nodes-leadsets`), so the org owns it from the first publish. The `NPM_TOKEN` must have publish rights for the `@leadsetsai` scope. Give the org's team access after the first publish:
+2. **npm owner: the `leadsetsai` org.** The package is scoped (`@leadsetsai/n8n-nodes-leadsets`), so the org owns it from the first publish. Publishing uses npm Trusted Publishing, so no npm token is stored. Give the org's team access after the first publish:
    ```bash
    npm access grant read-write leadsetsai:developers @leadsetsai/n8n-nodes-leadsets
    npm owner ls @leadsetsai/n8n-nodes-leadsets
    ```
    n8n checks that the npm author or maintainer matches the GitHub repo owner. The GitHub org is `leadsets` and the npm org is `leadsetsai`, so mention in the portal notes that both belong to Leadsets.
 3. **Push the branch** (`git push origin main`). CI (`.github/workflows/ci.yml`) runs lint and build on every push and pull request.
-4. **npm authentication, one time.** Pick one:
-   - **Trusted Publishers (preferred, no long-lived token).** On npmjs.com: package settings, Publish access, Trusted Publishers, Add a publisher, GitHub Actions. Repository owner `leadsets`, repository name `n8n-nodes-leadsets`, workflow name `publish.yml` (the file name, not the `name:` field), environment blank. Leave the `NPM_TOKEN` secret unset.
-   - **Granular access token.** On npmjs.com create a granular token with read and write publish rights. In GitHub: Settings, Secrets and variables, Actions, New secret `NPM_TOKEN`.
-   - **Open question:** npm may only offer Trusted Publishers on a package that already exists. If so, use `NPM_TOKEN` for the first workflow publish, then add the Trusted Publisher and delete the token.
+4. **npm authentication: Trusted Publishing, one time.** On npmjs.com open `@leadsetsai/n8n-nodes-leadsets`, Settings, Trusted Publisher, GitHub Actions. Enter organization `leadsets`, repository `n8n-nodes-leadsets`, workflow filename `publish.yml` (the file name, not the `name:` field) and leave the environment blank. Then delete the `NPM_TOKEN` repository secret; the workflow does not use it. The first 1.0.0 went out with a token because the package did not exist yet.
 5. **Release from a GitHub Release.** Bump `version` in `package.json` and add the `CHANGELOG.md` entry, and merge to `main`. Then on GitHub: Releases, Draft a new release, tag = the new version (for example `1.0.1`), target `main`, paste the changelog entry as notes, and Publish release. Publishing the release starts `.github/workflows/publish.yml`. It checks that the tag matches `package.json`, then lints, builds and publishes to npm with provenance. A bare tag push or a draft release does not publish. Do not run `npm publish` by hand.
    - Commit messages and release notes must not mention AI tools or models.
    - `publish.yml` keeps `id-token: write` and runs `npm run release` in CI, which passes the provenance flag. `@n8n/node-cli` is `^1.4.3` (needs 0.23.0 or later for provenance).
