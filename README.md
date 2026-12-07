@@ -174,7 +174,7 @@ npm run build   # compiles to dist/
 - The node does not read environment variables or files. All input comes from node parameters and the credential.
 - **Programmatic style.** The declarative style was checked first. It cannot wait for `Retry-After` and retry with the same `Idempotency-Key`, ask the last search page for only the records still needed while stopping on usage, or batch Email Verify across items into calls of 100 and map results back per item. One action node, so one style.
 - Unit tests mock n8n's request helper and cover request bodies, paging, 404 handling, 429 and 5xx retries, error messages, email batching and the credential. `tests/package.test.mjs` checks that there are no runtime dependencies, no environment or file access, and the copy rules.
-- Publishing a GitHub Release publishes that version to npm from GitHub Actions with provenance (`.github/workflows/publish.yml`). See [`docs/publish-and-submit.md`](docs/publish-and-submit.md). API details checked against the code are in [`docs/api-notes.md`](docs/api-notes.md).
+- Releases run from GitHub Actions (Publish workflow: pick patch, minor or major, or publish a GitHub Release), with automatic version numbers and npm provenance (`.github/workflows/publish.yml`). See [`docs/publish-and-submit.md`](docs/publish-and-submit.md). API details checked against the code are in [`docs/api-notes.md`](docs/api-notes.md).
 
 ## Links
 
