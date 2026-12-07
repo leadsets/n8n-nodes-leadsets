@@ -8,22 +8,28 @@ n8n will not accept a verified node published from a laptop. Every release goes 
 
 1. **Live check with a real key.** Run `npm run dev`, open http://localhost:5678, add a Leadsets API credential and run every operation once (list below). Save the screenshots for the portal. Never commit the key.
 2. **Decide on Get Best Contacts.** It ships as a ninth operation (Person: Get Best Contacts). Keep it or ask for it to be removed before 1.0.0.
-3. **Check the package name is still free:** `npm view n8n-nodes-leadsets` should answer 404. If it is taken, switch to `@leadsetsai/n8n-nodes-leadsets` in `package.json` and the README before publishing.
+3. **Check the package name is still free:** `npm view n8n-nodes-leadsets` should answer 404 (it did on 7 Dec 2026). If it is taken, switch to `@leadsetsai/n8n-nodes-leadsets` in `package.json` and the README before publishing.
 4. **Set the version for the first public release** to `1.0.0` (the release step below asks for it; the repo is at `0.1.0` for local checks).
 
 ## Publish to npm
 
-1. **GitHub repo.** `github.com/leadsets/n8n-nodes-leadsets` exists and must be public. The `repository` field in `package.json` already points there, the MIT `LICENSE` is in the repo, and the npm author is Arslan Nasir (arslan@leadsets.ai). The npm account that publishes should be the same person or org that owns the GitHub repo.
-2. **Push the branch** (`git push origin main`). CI (`.github/workflows/ci.yml`) runs lint and build on every push and pull request.
-3. **npm authentication, one time.** Pick one:
+1. **GitHub repo.** `github.com/leadsets/n8n-nodes-leadsets` exists and must be public. The `repository` field in `package.json` already points there, the MIT `LICENSE` is in the repo, and the `package.json` author is Arslan Nasir (arslan@leadsets.ai).
+2. **npm owner: the `leadsetsai` org.** The package name stays unscoped (`n8n-nodes-leadsets`). The first publish creates the package under the npm account that publishes it, so do the first release from an account that is a member of `leadsetsai` (for example `leadsets.ai`), then give the org's team access:
+   ```bash
+   npm access grant read-write leadsetsai:developers n8n-nodes-leadsets
+   npm owner ls n8n-nodes-leadsets
+   ```
+   n8n checks that the npm author or maintainer matches the GitHub repo owner. The GitHub org is `leadsets` and the npm org is `leadsetsai`, so mention in the portal notes that both belong to Leadsets.
+3. **Push the branch** (`git push origin main`). CI (`.github/workflows/ci.yml`) runs lint and build on every push and pull request.
+4. **npm authentication, one time.** Pick one:
    - **Trusted Publishers (preferred, no long-lived token).** On npmjs.com: package settings, Publish access, Trusted Publishers, Add a publisher, GitHub Actions. Repository owner `leadsets`, repository name `n8n-nodes-leadsets`, workflow name `publish.yml` (the file name, not the `name:` field), environment blank. Leave the `NPM_TOKEN` secret unset.
    - **Granular access token.** On npmjs.com create a granular token with read and write publish rights. In GitHub: Settings, Secrets and variables, Actions, New secret `NPM_TOKEN`.
    - **Open question:** npm may only offer Trusted Publishers on a package that already exists. If so, use `NPM_TOKEN` for the first workflow publish, then add the Trusted Publisher and delete the token.
-4. **Release.** Locally, run `npm login`, then `npm run release`. It lints, builds, asks for the version (choose `1.0.0`), updates `CHANGELOG.md`, commits, tags and pushes. The tag starts `.github/workflows/publish.yml`, which publishes to npm with provenance. Do not run `npm publish` by hand.
+5. **Release.** Locally, run `npm login`, then `npm run release`. It lints, builds, asks for the version (choose `1.0.0`), updates `CHANGELOG.md`, commits, tags and pushes. The tag starts `.github/workflows/publish.yml`, which publishes to npm with provenance. Do not run `npm publish` by hand.
    - Commit messages and release notes must not mention AI tools or models.
    - `publish.yml` keeps `id-token: write` and runs `npm run release` in CI, which passes the provenance flag. `@n8n/node-cli` is `^1.4.3` (needs 0.23.0 or later for provenance).
-5. **Check npm.** The package page shows the provenance badge and the GitHub link. `npm view n8n-nodes-leadsets` shows the right author, repository and `n8n` attribute (the node and the credential).
-6. **Scan.** `npx @n8n/scan-community-package n8n-nodes-leadsets` must pass.
+6. **Check npm.** The package page shows the provenance badge and the GitHub link. `npm view n8n-nodes-leadsets` shows the right author, repository and `n8n` attribute (the node and the credential).
+7. **Scan.** `npx @n8n/scan-community-package n8n-nodes-leadsets` must pass.
 
 ## Screenshots for the portal
 
@@ -63,7 +69,7 @@ Submit at https://creators.n8n.io/nodes after the package is on npm. Reviews can
 
 ## Portal notes (paste and edit after testing)
 
-> Leadsets community node (`n8n-nodes-leadsets`) calls the Leadsets REST API at https://api.leadsets.ai/v1. One node with nine operations: search people, find the best contacts at a company, enrich a person, search companies, enrich a company, scrape a company website, scrape open roles, verify emails, and get usage. Auth is an API key sent as a Bearer token. The credential test is GET /usage, which costs nothing and works with read-only keys. Scaffolded with the n8n-node CLI, MIT license, no runtime dependencies, published from GitHub Actions with provenance. A test key is in the private notes for reviewers. Docs: https://www.leadsets.ai/docs
+> Leadsets community node (`n8n-nodes-leadsets`, published by the `leadsetsai` npm org; source at github.com/leadsets/n8n-nodes-leadsets) calls the Leadsets REST API at https://api.leadsets.ai/v1. One node with nine operations: search people, find the best contacts at a company, enrich a person, search companies, enrich a company, scrape a company website, scrape open roles, verify emails, and get usage. Auth is an API key sent as a Bearer token. The credential test is GET /usage, which costs nothing and works with read-only keys. Scaffolded with the n8n-node CLI, MIT license, no runtime dependencies, published from GitHub Actions with provenance. A test key is in the private notes for reviewers. Docs: https://www.leadsets.ai/docs
 
 ## Not part of this build
 

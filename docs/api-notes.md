@@ -14,7 +14,7 @@ No live call with a real key has been made yet. Every item below marked **live c
 
 | # | Item | Answer | Source |
 |---|---|---|---|
-| 1 | GitHub org, repo, npm owner | Repo is `github.com/leadsets/n8n-nodes-leadsets` (cloned, has one initial commit). npm owner still open. `package.json` uses the unscoped name `n8n-nodes-leadsets`. | Arslan |
+| 1 | GitHub org, repo, npm owner | Repo is `github.com/leadsets/n8n-nodes-leadsets`. The npm owner is the `leadsetsai` org (decided 7 Dec 2026; it already owns `@leadsetsai/sdk`, maintainer `leadsets.ai`). The package stays unscoped, `n8n-nodes-leadsets`; both it and `@leadsetsai/n8n-nodes-leadsets` were still free on npm on 7 Dec 2026. | Arslan |
 | 2 | `has_verified_email` or `verified_email` | `has_verified_email`. The schema (zod 4, default object mode) drops unknown keys without an error, so `verified_email` would be silently ignored and the search would not be filtered. The Postman collection at `/workspace/leadsets/postman` is not on this machine, so it could not be checked. | `src/core/searchPeople.ts` |
 | 3 | `limit` above 10 on Free | Clamped to 10, no 400. `peopleCap` and the company `reserve` take `min(limit, 10)` on Free. The node needs no plan check: a short page with a `next_cursor` keeps paging. | `searchPeople.ts`, `searchCompanies.ts`, `limits/plans.ts` (`FREE_LIMITS.searchPerCall`) |
 | 4a | 409 messages | `A request with this Idempotency-Key is still running. Retry shortly.` and `This Idempotency-Key was used with a different body.` The node retries only the first (matches `/still running/i`). The pending hold is 120 seconds (`PENDING_TTL_S`). | `src/rest/idempotency.ts` |
