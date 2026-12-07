@@ -1,0 +1,300 @@
+{
+	"name": "Leadsets: search people, verify email, append to Google Sheets",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "66e67bdc-654c-40cc-91f2-5d6a296b165d",
+			"name": "When clicking Test workflow",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"resource": "person",
+				"operation": "getAll",
+				"limit": 10,
+				"filters": {
+					"title": "VP Sales",
+					"country": "US",
+					"employees": "50-200",
+					"hasVerifiedEmail": true
+				},
+				"options": {
+					"includeCompany": true,
+					"includeEmails": false
+				}
+			},
+			"id": "aceeda97-9ddd-4fe2-be45-82ff9266cda9",
+			"name": "Search People",
+			"type": "n8n-nodes-leadsets.leadsets",
+			"typeVersion": 1,
+			"position": [
+				220,
+				0
+			],
+			"credentials": {
+				"leadsetsApi": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Leadsets API"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"resource": "email",
+				"operation": "verify",
+				"email": "={{ $json.email }}",
+				"options": {
+					"includeUsageInfo": true
+				}
+			},
+			"id": "5a648173-d8f0-486b-9adc-67fb610dc1a3",
+			"name": "Verify Email",
+			"type": "n8n-nodes-leadsets.leadsets",
+			"typeVersion": 1,
+			"position": [
+				440,
+				0
+			],
+			"credentials": {
+				"leadsetsApi": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Leadsets API"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": false,
+						"leftValue": "",
+						"typeValidation": "loose"
+					},
+					"conditions": [
+						{
+							"id": "84d84662-433c-4ff5-8908-65690adc0d86",
+							"leftValue": "={{ $json.status }}",
+							"rightValue": "invalid",
+							"operator": {
+								"type": "string",
+								"operation": "notEquals"
+							}
+						},
+						{
+							"id": "ea7b7712-8359-4683-a226-d6a19461f955",
+							"leftValue": "={{ $json.status }}",
+							"operator": {
+								"type": "string",
+								"operation": "exists",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "bd9f260b-3626-4627-96d0-4102aba09993",
+			"name": "Drop Invalid",
+			"type": "n8n-nodes-base.filter",
+			"typeVersion": 2,
+			"position": [
+				660,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "26f2d11f-b854-4898-a8d1-a443d50b2f77",
+							"name": "name",
+							"value": "={{ $('Search People').item.json.full_name }}",
+							"type": "string"
+						},
+						{
+							"id": "a771de6c-5c09-419a-a8cd-c2efbdf5ebda",
+							"name": "title",
+							"value": "={{ $('Search People').item.json.title }}",
+							"type": "string"
+						},
+						{
+							"id": "96c2e444-bbc3-43fa-8123-232673e2c9d4",
+							"name": "company",
+							"value": "={{ $('Search People').item.json.company_name }}",
+							"type": "string"
+						},
+						{
+							"id": "9423f314-3d7c-4905-b839-f5aae471053a",
+							"name": "domain",
+							"value": "={{ $('Search People').item.json.company_domain }}",
+							"type": "string"
+						},
+						{
+							"id": "1c0b1f18-5a97-4b70-b0a7-51852676e0a0",
+							"name": "email",
+							"value": "={{ $json.email }}",
+							"type": "string"
+						},
+						{
+							"id": "e34234b4-9b23-4c38-b53d-ca4ee97a1e51",
+							"name": "status",
+							"value": "={{ $json.status }}",
+							"type": "string"
+						},
+						{
+							"id": "50451889-f9fa-45f4-ad22-72e6ee332982",
+							"name": "confidence",
+							"value": "={{ $json.confidence }}",
+							"type": "number"
+						},
+						{
+							"id": "563fdf5d-a405-4d7d-b486-1f5bb5b92383",
+							"name": "tag",
+							"value": "={{ $json.status === 'catch_all' ? 'catch-all, send with care' : 'verified' }}",
+							"type": "string"
+						},
+						{
+							"id": "9b0ddc28-fbdb-4e0b-b3c0-58007909d5dc",
+							"name": "request_id",
+							"value": "={{ $json._leadsets.request_id }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "9c11dc1c-b8db-4d5e-95bc-b3e8c3932505",
+			"name": "Build Row",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [
+				880,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"operation": "append",
+				"documentId": {
+					"__rl": true,
+					"value": "REPLACE_WITH_YOUR_SHEET_ID",
+					"mode": "id"
+				},
+				"sheetName": {
+					"__rl": true,
+					"value": "gid=0",
+					"mode": "list"
+				},
+				"columns": {
+					"mappingMode": "autoMapInputData",
+					"value": {},
+					"matchingColumns": [],
+					"schema": []
+				},
+				"options": {}
+			},
+			"id": "5d7f46b6-c7a3-46f1-a11e-768187e6b0b8",
+			"name": "Append to Sheet",
+			"type": "n8n-nodes-base.googleSheets",
+			"typeVersion": 4.5,
+			"position": [
+				1100,
+				0
+			],
+			"credentials": {
+				"googleSheetsOAuth2Api": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Google Sheets account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"content": "## Search people, verify, save to a sheet\n\nFinds VP Sales people in the US at companies with 50 to 200 employees, verifies each work email, drops invalid ones, tags catch-all and appends rows to Google Sheets.\n\nSelect your Leadsets credential and your own sheet (columns: name, title, company, domain, email, status, confidence, tag, request_id).\n\nRecords count only when data comes back. Email Verify uses 1 enrichment record per email checked.\n\nNo key yet? Sign up at https://www.leadsets.ai/signup (1,000 free enrichments plus 100 free search records, no card).",
+				"height": 300,
+				"width": 520
+			},
+			"id": "69ddf6ad-50ed-40b5-8539-a25213354d6a",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				180,
+				-360
+			]
+		}
+	],
+	"connections": {
+		"When clicking Test workflow": {
+			"main": [
+				[
+					{
+						"node": "Search People",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Search People": {
+			"main": [
+				[
+					{
+						"node": "Verify Email",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Verify Email": {
+			"main": [
+				[
+					{
+						"node": "Drop Invalid",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Drop Invalid": {
+			"main": [
+				[
+					{
+						"node": "Build Row",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Build Row": {
+			"main": [
+				[
+					{
+						"node": "Append to Sheet",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"meta": {
+		"templateCredsSetupCompleted": false
+	},
+	"tags": []
+}

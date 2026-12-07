@@ -1,0 +1,164 @@
+{
+	"name": "Leadsets: enrich an inbound form fill",
+	"nodes": [
+		{
+			"parameters": {
+				"httpMethod": "POST",
+				"path": "leadsets-inbound",
+				"options": {}
+			},
+			"id": "9681315e-18b4-43a6-985a-4864a7f3a02c",
+			"name": "Form Fill",
+			"type": "n8n-nodes-base.webhook",
+			"typeVersion": 2,
+			"position": [
+				0,
+				0
+			],
+			"webhookId": "97b4f8bb-914f-403e-885a-eff3eea9f91b"
+		},
+		{
+			"parameters": {
+				"resource": "person",
+				"operation": "enrich",
+				"identifyBy": "email",
+				"email": "={{ $json.body.email }}",
+				"options": {}
+			},
+			"id": "7c9b2cff-2084-49e3-a404-9d5565f8ae62",
+			"name": "Enrich Person",
+			"type": "n8n-nodes-leadsets.leadsets",
+			"typeVersion": 1,
+			"position": [
+				220,
+				0
+			],
+			"credentials": {
+				"leadsetsApi": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Leadsets API"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": false,
+						"leftValue": "",
+						"typeValidation": "loose"
+					},
+					"conditions": [
+						{
+							"id": "b0233dac-9d46-4e76-8079-4d940cbc3411",
+							"leftValue": "={{ $json.email_status }}",
+							"rightValue": "verified",
+							"operator": {
+								"type": "string",
+								"operation": "equals"
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "89f42070-19d7-4aa5-a34c-5f672e45400c",
+			"name": "Verified Work Email?",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2,
+			"position": [
+				440,
+				0
+			]
+		},
+		{
+			"parameters": {},
+			"id": "3482a9d4-b66a-401c-b580-3bed0ae00d37",
+			"name": "Route to Sales",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [
+				680,
+				-100
+			]
+		},
+		{
+			"parameters": {},
+			"id": "b8cd09d5-b6c0-4447-b1e1-d2e534e3bb12",
+			"name": "Review by Hand",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [
+				680,
+				100
+			]
+		},
+		{
+			"parameters": {
+				"content": "## Enrich an inbound form fill\n\nPOST a form with an `email` field to the webhook. Leadsets adds role, company and email status. People not found come back with found: false and go to review.\n\nRecords count only when data comes back. Email Verify uses 1 enrichment record per email checked.\n\nNo key yet? Sign up at https://www.leadsets.ai/signup (1,000 free enrichments plus 100 free search records, no card).",
+				"height": 260,
+				"width": 460
+			},
+			"id": "b2edf8da-63ca-4e9b-80e9-02e01b9ed15a",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				160,
+				-340
+			]
+		}
+	],
+	"connections": {
+		"Form Fill": {
+			"main": [
+				[
+					{
+						"node": "Enrich Person",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Enrich Person": {
+			"main": [
+				[
+					{
+						"node": "Verified Work Email?",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Verified Work Email?": {
+			"main": [
+				[
+					{
+						"node": "Route to Sales",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Review by Hand",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"meta": {
+		"templateCredsSetupCompleted": false
+	},
+	"tags": []
+}

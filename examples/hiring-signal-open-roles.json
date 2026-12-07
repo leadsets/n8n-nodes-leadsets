@@ -1,0 +1,144 @@
+{
+	"name": "Leadsets: hiring signal from open roles",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "c49b6bb9-bad9-49ab-a27e-b39e050fdb4e",
+			"name": "When clicking Test workflow",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"jsCode": "return ['quillford.io', 'northwind.io'].map((domain) => ({ json: { domain } }));"
+			},
+			"id": "94c536d7-23d3-468d-a986-0b9d86e749f9",
+			"name": "Domains",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				220,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"resource": "company",
+				"operation": "getOpenRoles",
+				"domain": "={{ $json.domain }}",
+				"maxRoles": 25,
+				"options": {}
+			},
+			"id": "5ce05d2e-a375-41e0-a534-ea202f9ea181",
+			"name": "Get Open Roles",
+			"type": "n8n-nodes-leadsets.leadsets",
+			"typeVersion": 1,
+			"position": [
+				440,
+				0
+			],
+			"credentials": {
+				"leadsetsApi": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Leadsets API"
+				}
+			},
+			"onError": "continueRegularOutput"
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": false,
+						"leftValue": "",
+						"typeValidation": "loose"
+					},
+					"conditions": [
+						{
+							"id": "2257595d-4059-4b56-bf9e-db9a264fc29c",
+							"leftValue": "={{ $json.title }}",
+							"rightValue": "(sales|account executive|revenue|sdr|bdr)",
+							"operator": {
+								"type": "string",
+								"operation": "regex"
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "4989d281-5e22-4b4a-919a-a9dbe0331f1d",
+			"name": "Sales Roles Only",
+			"type": "n8n-nodes-base.filter",
+			"typeVersion": 2,
+			"position": [
+				660,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"content": "## Hiring signal\n\nReads open roles for each domain from the careers page, the job board it links to and LinkedIn listings, then keeps sales roles. Replace the demo domains with your own list.\n\nGet Open Roles uses 1 scrape unit per role returned and needs a paid plan with scrape units. Companies with no roles found return found: false.\n\nSign up at https://www.leadsets.ai/signup (1,000 free enrichments plus 100 free search records, no card).",
+				"height": 280,
+				"width": 480
+			},
+			"id": "8e1672b9-bb7b-4f4e-bb4f-c7aab8e9f7ba",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				180,
+				-360
+			]
+		}
+	],
+	"connections": {
+		"When clicking Test workflow": {
+			"main": [
+				[
+					{
+						"node": "Domains",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Domains": {
+			"main": [
+				[
+					{
+						"node": "Get Open Roles",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Get Open Roles": {
+			"main": [
+				[
+					{
+						"node": "Sales Roles Only",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"meta": {
+		"templateCredsSetupCompleted": false
+	},
+	"tags": []
+}

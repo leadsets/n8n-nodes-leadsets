@@ -1,0 +1,253 @@
+{
+	"name": "Leadsets: clean a sheet of emails",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "ec6a87df-cab7-42fd-815d-0540e99bc3a1",
+			"name": "When clicking Test workflow",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"documentId": {
+					"__rl": true,
+					"value": "REPLACE_WITH_YOUR_SHEET_ID",
+					"mode": "id"
+				},
+				"sheetName": {
+					"__rl": true,
+					"value": "gid=0",
+					"mode": "list"
+				},
+				"options": {}
+			},
+			"id": "500dd711-7e3d-4a9d-ba62-ecf550944c2a",
+			"name": "Read Rows",
+			"type": "n8n-nodes-base.googleSheets",
+			"typeVersion": 4.5,
+			"position": [
+				220,
+				0
+			],
+			"credentials": {
+				"googleSheetsOAuth2Api": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Google Sheets account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"resource": "email",
+				"operation": "verify",
+				"email": "={{ $json.email }}",
+				"options": {}
+			},
+			"id": "b5ae9bb6-37b7-48c6-826f-157b0119dcf6",
+			"name": "Verify Email",
+			"type": "n8n-nodes-leadsets.leadsets",
+			"typeVersion": 1,
+			"position": [
+				440,
+				0
+			],
+			"credentials": {
+				"leadsetsApi": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Leadsets API"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": false,
+						"leftValue": "",
+						"typeValidation": "loose"
+					},
+					"conditions": [
+						{
+							"id": "65090eaf-15f9-4e9d-97ec-21b8ebf4e107",
+							"leftValue": "={{ $json.status }}",
+							"rightValue": "invalid",
+							"operator": {
+								"type": "string",
+								"operation": "notEquals"
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "07aced8f-1e5a-40b4-b6eb-b12163c22156",
+			"name": "Drop Invalid",
+			"type": "n8n-nodes-base.filter",
+			"typeVersion": 2,
+			"position": [
+				660,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "5cc2a907-2e87-4982-914e-4ccd4a1a1489",
+							"name": "email",
+							"value": "={{ $json.email }}",
+							"type": "string"
+						},
+						{
+							"id": "a2db0deb-941b-4f8d-9419-1f96b97585de",
+							"name": "status",
+							"value": "={{ $json.status ?? $json.reason }}",
+							"type": "string"
+						},
+						{
+							"id": "3e5e8d31-5270-4e95-92b1-c382e2919168",
+							"name": "tag",
+							"value": "={{ $json.status === 'catch_all' ? 'catch-all' : '' }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "87c8c670-d1b3-4eec-9398-438828232ae4",
+			"name": "Tag Row",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [
+				880,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"operation": "appendOrUpdate",
+				"documentId": {
+					"__rl": true,
+					"value": "REPLACE_WITH_YOUR_SHEET_ID",
+					"mode": "id"
+				},
+				"sheetName": {
+					"__rl": true,
+					"value": "gid=0",
+					"mode": "list"
+				},
+				"columns": {
+					"mappingMode": "autoMapInputData",
+					"value": {},
+					"matchingColumns": [
+						"email"
+					],
+					"schema": []
+				},
+				"options": {}
+			},
+			"id": "115231ff-bc4b-4588-a354-3ed04ed7a1fa",
+			"name": "Update Sheet",
+			"type": "n8n-nodes-base.googleSheets",
+			"typeVersion": 4.5,
+			"position": [
+				1100,
+				0
+			],
+			"credentials": {
+				"googleSheetsOAuth2Api": {
+					"id": "REPLACE_WITH_YOUR_CREDENTIAL",
+					"name": "Google Sheets account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"content": "## Clean a sheet of emails\n\nReads a sheet with an `email` column, verifies every address (groups of up to 100 per call), drops invalid ones and writes status and a catch-all tag back, matched on email.\n\nRecords count only when data comes back. Email Verify uses 1 enrichment record per email checked.\n\nNo key yet? Sign up at https://www.leadsets.ai/signup (1,000 free enrichments plus 100 free search records, no card).",
+				"height": 260,
+				"width": 480
+			},
+			"id": "43d6f4a5-58d7-4192-abd6-14503db37f08",
+			"name": "About this workflow",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				180,
+				-340
+			]
+		}
+	],
+	"connections": {
+		"When clicking Test workflow": {
+			"main": [
+				[
+					{
+						"node": "Read Rows",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Read Rows": {
+			"main": [
+				[
+					{
+						"node": "Verify Email",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Verify Email": {
+			"main": [
+				[
+					{
+						"node": "Drop Invalid",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Drop Invalid": {
+			"main": [
+				[
+					{
+						"node": "Tag Row",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Tag Row": {
+			"main": [
+				[
+					{
+						"node": "Update Sheet",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"meta": {
+		"templateCredsSetupCompleted": false
+	},
+	"tags": []
+}
