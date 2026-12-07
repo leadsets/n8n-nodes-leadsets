@@ -27,6 +27,8 @@ Until then, on a self-hosted n8n:
 2. Select **Install**.
 3. Enter `@leadsetsai/n8n-nodes-leadsets` and confirm.
 
+Recent n8n versions install only verified packages by default. Until this node is verified, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true` (and `N8N_COMMUNITY_PACKAGES_ENABLED=true` if community packages are off), or the install answers "not vetted for installation".
+
 See the n8n guide to [installing community nodes](https://docs.n8n.io/integrations/community-nodes/installation/).
 
 ## Get an API key
