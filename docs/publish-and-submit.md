@@ -74,5 +74,4 @@ Submit at https://creators.n8n.io/nodes after the package is on npm. Reviews can
 ## Not part of this build
 
 - Updating https://www.leadsets.ai/integrations/n8n and the llms files (they still describe an HTTP Request node setup). That needs its own site brief.
-- Fixing the scrape-jobs docs example (see `docs/api-notes.md`).
 - Any reply to n8n. That is Arslan's call once the node is submitted.

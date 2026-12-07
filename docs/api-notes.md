@@ -25,7 +25,7 @@ Live runs with a real key (Max plan) were made on 7 December 2026 in `npm run de
 | 8 | Test key and reviewer key | Open. Needed for the live run and screenshots. Never commit either. | Arslan |
 | 9 | Get Best Contacts (`priorities`) | Shipped in v1 as Person: Get Best Contacts. It stayed small: company domain, up to 10 priority groups (titles, exclude titles), Max Contacts 1 to 25, and the usual options. **Arslan to confirm**; it is easy to remove. | `searchPeople.ts` |
 | 10a | `scrape_jobs` `url` field | Not accepted. The schema has only `domain`, `max_pages`, `limit`; a `url` would be silently dropped. The node does not send one. | `src/core/scrape.ts` (`jobsSchema`) |
-| 10b | `scrape_jobs` `units_used` | `units_used = jobs.length` (1 scrape unit per role returned). The docs example showing `"count": 2` with `"units_used": 4` is wrong; the prose is right. **Docs fix needed** on https://www.leadsets.ai/docs/api/scrape-jobs. | `scrape.ts` |
+| 10b | `scrape_jobs` `units_used` | `units_used = jobs.length` (1 scrape unit per role returned). The docs example showed `"count": 2` with `"units_used": 4`; **fixed on the site on 7 Dec 2026** (now `"units_used": 2`). | `scrape.ts` |
 | 11 | `_8h` or `_5h` names | `_8h`. `WINDOW_HOURS = 8`; `get_usage` returns `records_8h`, `requests_8h`, `records_week`, plus `records_left_8h`, `requests_left_8h`, `records_left_week`, `resets_at`, `week_resets_at`. No `_5h` fields anywhere. | `src/limits/plans.ts`, `src/core/getUsage.ts` |
 | 12 | Codebase reachable? | Yes, every item above was checked in code. Only the live-call items stay open. | |
 
@@ -38,7 +38,7 @@ Live runs with a real key (Max plan) were made on 7 December 2026 in `npm run de
 - People search items can carry `matched_keywords` (with company keywords) and `email.matches_current_company`, `email.mx_provider`, `headline`, `confirmed_at`, `stale_after_at`. Search can also return a `note` when people were left out because their email no longer checks as verified.
 - With `priorities`, the response has a top-level `company` object and items carry `priority`. `cursor`, `count_only` and a top-level `title` are rejected (400) in that mode, and `limit` above 25 is a 400.
 - Person enrich can return `company_note` (the person may have moved on) as well as `personal_email_note`.
-- `scrape_jobs` also returns `served_from` (`stored` or `live`). A 200 with an empty `jobs` list is possible when a careers page is found but has no roles. The node outputs one item `{ domain, company, careers_url, found: true, count: 0 }` in that case.
+- `scrape_jobs` also returns `served_from` (`stored` or `live`); now documented on the site. A 200 with an empty `jobs` list is possible when a careers page is found but has no roles. The node outputs one item `{ domain, company, careers_url, found: true, count: 0 }` in that case.
 - `verify_email` can return `reason: "not_checked: verification unavailable"` as well as `not_checked: limit reached`. Bad syntax comes back as `status: "invalid"` with `confidence: 0`.
 
 ### Inputs
@@ -64,7 +64,7 @@ Live runs with a real key (Max plan) were made on 7 December 2026 in `npm run de
 
 ### Docs to update later (not part of this build)
 
-- scrape-jobs page: fix the example (`units_used` should equal `count`).
+- scrape-jobs page example: fixed on 7 Dec 2026. The page's `updated:` date still reads 2026-11-11.
 - Some pages and `llms.txt` still mention a waitlist or a launch date. Brief section 20 covers this.
 
 ## Live and stress results
@@ -104,4 +104,4 @@ Run on 7 December 2026 in a local n8n 3.4.4 (`npm run dev`, Docker) with a Max p
 2. **Earlier in the day the same searches answered 502 Bad Gateway** (nginx HTML body), likely the same slow queries hitting the proxy timeout. The node treats 502 and 504 as temporarily unavailable and retries.
 3. **Domain matches to the wrong company.** `companies/enrich` for `stripe.com` returned "HaSofu" (an e-learning company with 2 employees, LinkedIn `hasofu-academy`), and a domain search for `salesforce.com` returned "Social.com". Get Best Contacts and Get Open Roles for `stripe.com` then use that wrong company. This is a data-matching problem in the store.
 4. **Title matching is loose in live search.** A `title: CTO` search returned people titled "Director of Business Development & Marketing" and "Sr. HR Director, ...". Probably the live provider's matching; worth a check against the store's `titleVariants` rules.
-5. Scrape-jobs docs example (`units_used` 4 for 2 roles), as above.
+5. Scrape-jobs docs example (`units_used` 4 for 2 roles): fixed on the site on 7 Dec 2026.
