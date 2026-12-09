@@ -1,6 +1,6 @@
 {
 	"name": "@leadsetsai/n8n-nodes-leadsets",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Search people and companies, enrich contacts, verify work emails and read company sites and open roles with the Leadsets API.",
 	"license": "MIT",
 	"homepage": "https://www.leadsets.ai",

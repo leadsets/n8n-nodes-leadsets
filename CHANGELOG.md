@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 (2026-12-09)
+
+## What's Changed
+* Move Max Pages for Scrape Website into Options by @asveloper in https://github.com/leadsets/n8n-nodes-leadsets/pull/11
+
+
+**Full Changelog**: https://github.com/leadsets/n8n-nodes-leadsets/compare/1.0.1...1.0.2
+
 ## 1.0.1 (2026-12-07)
 
 ## What's Changed
