@@ -208,7 +208,7 @@ describe('404 not_found is not a failure', () => {
 	it.each([
 		['person enrich', { resource: 'person', operation: 'enrich', identifyBy: 'email', email: 'maya@quillford.io' }, '/people/enrich'],
 		['company enrich', { resource: 'company', operation: 'enrich', identifyBy: 'domain', domain: 'quillford.io' }, '/companies/enrich'],
-		['scrape website', { resource: 'company', operation: 'scrapeWebsite', domain: 'quillford.io', maxPages: 1 }, '/scrape/company'],
+		['scrape website', { resource: 'company', operation: 'scrapeWebsite', domain: 'quillford.io', options: { maxPages: 1 } }, '/scrape/company'],
 		['open roles', { resource: 'company', operation: 'getOpenRoles', domain: 'quillford.io', maxRoles: 25 }, '/scrape/jobs'],
 	])('%s returns found: false', async (_name, p, path) => {
 		const { ctx, calls } = fakeContext({ params: { options: {}, ...p }, responses: [notFound()] });
@@ -412,7 +412,7 @@ describe('error messages', () => {
 	it('402 scrape_units_exhausted points to Billing', async () => {
 		const err = await call(fail(402, 'scrape_units_exhausted', 'No scrape units left.'), {
 			operation: 'scrapeWebsite',
-			maxPages: 1,
+			options: { maxPages: 1 },
 		});
 		expect(err.message).toBe('No scrape units left');
 		expect(err.description).toContain('Billing');
@@ -540,7 +540,7 @@ describe('other operations', () => {
 
 	it('every paid POST sends an Idempotency-Key and the client header', async () => {
 		const { ctx, calls } = fakeContext({
-			params: { resource: 'company', operation: 'scrapeWebsite', domain: 'quillford.io', maxPages: 3, options: {}, output: 'simplified' },
+			params: { resource: 'company', operation: 'scrapeWebsite', domain: 'quillford.io', options: { maxPages: 3 }, output: 'simplified' },
 			responses: [
 				ok({
 					domain: 'quillford.io',
@@ -563,6 +563,15 @@ describe('other operations', () => {
 		expect(calls[0].headers['X-Leadsets-Client']).toBe('n8n');
 		expect(out[0].json.pages).toEqual([{ url: 'https://quillford.io/', title: 'Quillford' }]);
 		expect(JSON.stringify(out[0].json)).not.toContain('long text');
+	});
+
+	it('scrape website reads 1 page when Max Pages is not set in Options', async () => {
+		const { ctx, calls } = fakeContext({
+			params: { resource: 'company', operation: 'scrapeWebsite', domain: 'quillford.io', options: {}, output: 'raw' },
+			responses: [ok({ domain: 'quillford.io', pages: [], units_used: 1, request_id: 'req_s1' })],
+		});
+		await run(ctx);
+		expect(calls[0].body).toEqual({ domain: 'quillford.io', max_pages: 1 });
 	});
 
 	it('open roles outputs one item per job with the company context', async () => {

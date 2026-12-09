@@ -220,17 +220,16 @@ export const companyFields: INodeProperties[] = [
 		displayOptions: show(['scrapeWebsite']),
 		description: 'Company domain. The homepage is read first.',
 	},
-	{
-		displayName: 'Max Pages',
-		name: 'maxPages',
-		type: 'number',
-		typeOptions: { minValue: 1, maxValue: 10 },
-		default: 1,
-		displayOptions: show(['scrapeWebsite']),
-		description:
-			'Pages to read, 1 to 10. 1 reads the homepage; more also reads the about, pricing, customers, product and careers pages. 1 scrape unit per page read.',
-	},
 	optionsCollection(R, 'scrapeWebsite', [
+		{
+			displayName: 'Max Pages',
+			name: 'maxPages',
+			type: 'number',
+			typeOptions: { minValue: 1, maxValue: 10 },
+			default: 1,
+			description:
+				'Pages to read, 1 to 10. 1 reads the homepage; more also reads the about, pricing, customers, product and careers pages. 1 scrape unit per page read.',
+		},
 		{
 			displayName: 'Start URL',
 			name: 'url',
@@ -387,7 +386,7 @@ export async function executeCompany(
 		const res = await leadsetsRequest.call(this, {
 			method: 'POST',
 			path: '/scrape/company',
-			body: compact({ domain, url, max_pages: this.getNodeParameter('maxPages', i, 1) as number }),
+			body: compact({ domain, url, max_pages: positive(options.maxPages) ?? 1 }),
 			idempotent: true,
 			retry,
 			itemIndex: i,
