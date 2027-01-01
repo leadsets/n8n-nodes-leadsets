@@ -416,11 +416,22 @@ describe('error messages', () => {
 		});
 		expect(err.message).toBe('No scrape units left');
 		expect(err.description).toContain('Billing');
+		expect(err.description).toContain('next billing month');
 	});
 
-	it('403 shows upgrade_url for scraping on Free, and the access level otherwise', async () => {
+	it('402 scrape_units_exhausted on Free links to plans', async () => {
+		const err = await call(
+			fail(402, 'scrape_units_exhausted', 'The 50 free scrape units are used up.', { meter: 'scrape_units', upgrade_url: 'https://www.leadsets.ai/pricing' }),
+			{ operation: 'getOpenRoles', maxRoles: 25 },
+		);
+		expect(err.message).toBe('No scrape units left');
+		expect(err.description).toContain('https://www.leadsets.ai/pricing');
+		expect(err.description).not.toContain('Billing');
+	});
+
+	it('403 shows upgrade_url when the plan does not allow a call, and the access level otherwise', async () => {
 		const free = await call(
-			fail(403, 'forbidden', 'Scraping is not available on the Free plan.', { upgrade_url: 'https://www.leadsets.ai/pricing' }),
+			fail(403, 'forbidden', 'This is not available on your plan.', { upgrade_url: 'https://www.leadsets.ai/pricing' }),
 			{ operation: 'getOpenRoles', maxRoles: 25 },
 		);
 		expect(free.description).toContain('https://www.leadsets.ai/pricing');
