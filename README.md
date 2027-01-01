@@ -31,7 +31,7 @@ See the n8n guide to [installing community nodes](https://docs.n8n.io/integratio
 
 ## Get an API key
 
-1. [Sign up free](https://www.leadsets.ai/signup). The free plan has 1,000 free enrichments plus 100 free search records, no card.
+1. [Sign up free](https://www.leadsets.ai/signup). The free plan has 1,000 free enrichments, 100 free search records and 50 scrape units, lifetime, no card.
 2. In the Leadsets dashboard, create an API key. Keys start with `ls_live_`.
 3. In n8n, add a **Leadsets API** credential and paste the key.
 
@@ -87,21 +87,23 @@ Leadsets also has an MCP server. If you want MCP in n8n, connect n8n's own MCP C
 - In Person: Get Many, each person is 1 search record and their company is 1 more. Turn off **Include Company** for people only. **Include Emails** uses 1 enrichment record per email returned.
 - Searches page 100 records at a time (10 on the Free plan). Each page is 1 request and takes one concurrent-search slot while it runs. With **Return All** off, the last page asks only for the records still needed, so you never use more records than your **Limit**.
 - Email Verify uses 1 enrichment record per email that gets a status. Emails that were not checked cost nothing.
-- Scrape Website uses 1 scrape unit per page read. Get Open Roles uses 1 scrape unit per role returned. Scraping is a paid-plan add-on.
+- Scrape Website uses 1 scrape unit per page read. Get Open Roles uses 1 scrape unit per role returned. Every plan includes scrape units (below). Paid plans can add scrape unit packs (1k, 5k or 20k units), which are used after the included units and don't renew.
 
 Plans:
 
-- **Free:** 1,000 enrichment records, 100 search records and 1,000 data calls, one time. At most 10 search records per call. No scraping.
-- **Paid plans** have fair-use limits per rolling eight hours and per rolling week, plus a cap on concurrent searches. The request limit is five times the record allowance.
+- **Free:** 1,000 enrichment records, 100 search records, 1,000 data calls and 50 scrape units, lifetime, no card. At most 10 search records per call. 3 concurrent searches.
+- **Paid plans** have fair-use limits per rolling 8 hours and per rolling week, plus a cap on concurrent searches. The request limit is five times the record allowance.
 
-| Plan | Enrichment: records / requests per 8 hrs / records per week | Search: same | Concurrent searches |
-|---|---|---|---|
-| Solo, $29 | 1k / 5k / 5k | 500 / 2.5k / 2.5k | 3 |
-| Pro, $99 | 15k / 75k / 75k | 7.5k / 37.5k / 37.5k | 5 |
-| Team, $399 | 150k / 750k / 750k | 75k / 375k / 375k | 8 |
-| Max, $999 | 225k / 1.125M / 1.125M | 112.5k / 562.5k / 562.5k | 8 |
+| Plan | Enrichment: records / requests per 8 hrs / records per week | Search: same | Concurrent searches | Scrape units a month |
+|---|---|---|---|---|
+| Solo, $29 | 750 / 3.75k / 3.75k | 375 / 1.875k / 1.875k | 3 | 500 |
+| Pro, $99 | 11.25k / 56.25k / 56.25k | 5.625k / 28.125k / 28.125k | 5 | 2,500 |
+| Max Level 1, $399 | 75k / 375k / 375k | 37.5k / 187.5k / 187.5k | 8 | 10,000 |
+| Max Level 2, $599 | 112.5k / 562.5k / 562.5k | 56.25k / 281.25k / 281.25k | 8 | 15,000 |
+| Max Level 3, $799 | 150k / 750k / 750k | 75k / 375k / 375k | 8 | 20,000 |
+| Max Level 4, $1,499 | 187.5k / 937.5k / 937.5k | 93.75k / 468.75k / 468.75k | 8 | 40,000 |
 
-Team and Max also cap US personal emails at 75,000 a week. Details: https://www.leadsets.ai/docs/limits
+Included scrape units renew each billing month and don't roll over. Max also caps US personal emails at 75,000 a week and includes priority support within 4 hours. Details: https://www.leadsets.ai/docs/limits
 
 How the node handles limits:
 
@@ -145,8 +147,8 @@ Every error shows what happened, how to fix it, the Leadsets error type and the 
 | 400 | `invalid_request` | Stops and names the field to fix. |
 | 401 | `unauthorized` | Stops. Check the key in the Leadsets API credential. |
 | 402 | `free_records_exhausted` | Stops and says which free allowance is used up. Free records do not refill; pick a plan. |
-| 402 | `scrape_units_exhausted` | Stops. Add a scrape unit pack in Billing. |
-| 403 | `forbidden` | Stops. A read-only key called a data operation, or scraping was called on the Free plan (the message links to plans). |
+| 402 | `scrape_units_exhausted` | Stops. On a paid plan, included units start again next billing month, or add a scrape unit pack in Billing. On Free, the 50 units are used up; the message links to plans. |
+| 403 | `forbidden` | Stops. A read-only key called a data operation (use a key with full or data access). |
 | 404 | `not_found` | Enrich, Scrape Website and Get Open Roles return `found: false`. Nothing is counted. |
 | 409 | `idempotency_conflict` | Waits and retries if the first call is still running; otherwise stops. |
 | 429 | `window_full` | Waits for `Retry-After` and retries, within your retry options. |

@@ -163,12 +163,14 @@ export function leadsetsError(
 		}
 		case 'scrape_units_exhausted':
 			message = 'No scrape units left';
-			description = `${apiMessage} Add a scrape unit pack in Billing in the Leadsets dashboard. ${ref}`;
+			description = err.upgrade_url
+				? `${apiMessage} The free plan's 50 scrape units are used up and do not refill. Paid plans include scrape units every month: ${err.upgrade_url}. ${ref}`
+				: `${apiMessage} Included scrape units start again ${err.resets_at ? `at ${err.resets_at}` : 'next billing month'}. To keep going now, add a scrape unit pack in Billing in the Leadsets dashboard. ${ref}`;
 			break;
 		case 'forbidden':
 			message = apiMessage;
 			description = err.upgrade_url
-				? `Scraping needs a paid plan with scrape units: ${err.upgrade_url}. ${ref}`
+				? `This needs a different plan: ${err.upgrade_url}. ${ref}`
 				: `Use an API key with full or data access. Read-only keys can only get usage. ${ref}`;
 			break;
 		case 'idempotency_conflict':

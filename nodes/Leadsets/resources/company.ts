@@ -39,14 +39,14 @@ export const companyOperations: INodeProperties = {
 			name: 'Get Open Roles',
 			value: 'getOpenRoles',
 			description:
-				'Read open roles from the careers page, the linked job board and LinkedIn listings. Paid plans with scrape units.',
+				'Read open roles from the careers page, the linked job board and LinkedIn listings. Uses scrape units, included on every plan.',
 			action: 'Get open roles at company',
 		},
 		{
 			name: 'Scrape Website',
 			value: 'scrapeWebsite',
 			description:
-				'Read a company website as structured data: name, description, key links, social profiles and page text. Paid plans with scrape units.',
+				'Read a company website as structured data: name, description, key links, social profiles and page text. Uses scrape units, included on every plan.',
 			action: 'Scrape company website',
 		},
 	],
